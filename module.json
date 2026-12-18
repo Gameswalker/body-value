@@ -1,7 +1,7 @@
 {
   "id": "body-value",
   "title": "Body Value",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14"
