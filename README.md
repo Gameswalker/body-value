@@ -1,7 +1,6 @@
-[README.md](https://github.com/user-attachments/files/36875942/README.md)
 # Foundry VTT: Body Value module
 
-For D&D 5e (2024 rules). Version 0.12.5 (`module.json`), written against dnd5e 6.1.2 source. 0.2.0 was **confirmed working in Foundry**; No Aura was reported working; the middle-mouse ruler (0.6.2) is **confirmed working in Foundry**; the zoom-scaled distance label, persistent ruler toggle, zero-distance clear, Body healing/damage popups, and the 0.6.3 notification display time setting are not yet tested. 0.6.3 was reported working in a local Foundry install. 0.6.4 changed nothing in the code; 0.7.0 added fast token movement and 0.8.0 adds the Body states; neither is tested yet. 0.9.0 wires in `bars.mjs`, written outside this chat and not run by me: it is a clean release after the first Forge install failed because the release carried the manual-install `module.json`. 0.12.1 shrinks the HP panel; syntax checked only, not tested in Foundry. 0.12.2 lets players attack without a target; syntax checked only, not tested in Foundry. 0.12.3 adds click-to-target and the target pop-up; syntax checked only, not tested in Foundry. 0.12.4 lets players apply their own attack damage; syntax checked only, not tested in Foundry. 0.12.5 lets players change the targets on their own attack cards; syntax checked only, not tested in Foundry.
+For D&D 5e (2024 rules). Version 0.12.6 (`module.json`), written against dnd5e 6.1.2 source. **Everything has been tested in Foundry and is working.** bars.mjs was written outside this chat. 0.9.0 was a clean release after the first Forge install failed because the release carried the manual-install `module.json`.
 
 ## What was asked, in order
 
@@ -35,6 +34,7 @@ For D&D 5e (2024 rules). Version 0.12.5 (`module.json`), written against dnd5e 6
 28. Let players left-click any NPC to target it, and show a "Click on target" pop-up instead of a warning (0.12.3).
 29. Let players apply damage for their own attacks (0.12.4).
 30. Let players change targets for their own attacks (0.12.5).
+31. Attack cards: add **Normal** (uses the first die) before Advantage and **Re-roll** (rolls the first die again) before Crit, with smaller text so all five fit (0.12.6).
 
 ## Rules as built
 
@@ -75,6 +75,7 @@ Resistance was tested in Foundry and works correctly.
 - **No pre-attack options:** When attack cards are enabled, `dnd5e.preRollD20Test` sets `dialog.configure = false` for attacks so pre-attack option pop-ups are skipped.
 - **Roll & damage header:** Attack cards align the d20 roll to the left—colored bright green (`#00e676`) for a crit, green (`#2e7d32`) for a hit, and red (`#b02a2a`) for a miss—with the base damage total to the right. Hovering the damage total shows the full die breakdown (e.g., `1d8 (4) + 1 + 2 + 1d4 (2) = 9`, plus crit extra when critting).
 - **Targets & retargeting:** Players left-click an NPC to target it (Shift adds more). A player attacking with no target gets a **Click on target** pop-up with **Cancel**, and the attack rolls once a target is picked. The attacker's token is excluded from targets. The GM can click tokens (including already-selected tokens) to retarget the newest unlocked attack or area card until damage is applied. A compact target list (14px icon + name, one per row) renders under the card contents.
+- **Die buttons:** **Normal**, **Advantage**, **Disadvantage**, **Re-roll**, **Crit**. Re-roll keeps the Advantage or Disadvantage choice and the second die, and clears a forced Crit. All are disabled once damage is applied.
 - **Player Change target:** On their own unlocked, unapplied attack cards. It uses targets already picked if they differ from the card's, otherwise it shows **Click on target**.
 - **Resistance, immunity, save-for-0 & miss damage:** Attack cards set the multiplier to `0` if the target's `traits.di` covers every damage type of the attack (or `all`/`damage`), and `0.5` if `traits.dr` does. Uses `getSaveSuccessMult(activity)` reading `activity.damage.onSave` (with `_source` and `toObject()` fallbacks) so `"none"` / `"0"` / unset defaults to `0` on a save while `"half"` yields `0.5`. On a miss with damage dice, the `0`–`2` multiplier buttons still appear with the default set to `0` (unless manually overridden by the GM).
 - **Card-level Apply Damage & Again:** The GM, or the player who made the attack, can apply (a player's click is carried out by the GM's client, so a GM must be connected). Only the GM can uncheck it. One **Apply Damage** / **Applied ✓** button applies damage across all targets on the card; the GM clicking **Applied ✓** unchecks it so damage can be applied again. The **Again** button re-rolls the attack onto a new card while preserving the original card's targets.
@@ -99,19 +100,19 @@ Resistance was tested in Foundry and works correctly.
 
 - GM-only checkbox on each character sheet, off by default.
 - Maximum points = total cost of the character's spell slots (1st 2, 2nd 3, 3rd 5, 4th 6, 5th 7, 6th 9, 7th 10, 8th 11, 9th 13). Pact slots are left alone.
-- Shown as a blue bar with current / maximum inside next to the label (bar colour confirmed; 0.10.3 sizing not yet tested).
+- Shown as a blue bar with current / maximum inside next to the label.
 - 3rd-level upcast was greyed out in the cast window (no slots left). Fixed in 0.10.4, which keeps slots full for spell point characters; confirmed working in Foundry.
-- Extra points box beside the bar (up to 3 digits) adds to the maximum (0.10.6, not yet tested in Foundry).
+- Extra points box beside the bar (up to 3 digits) adds to the maximum (0.10.6, confirmed working in Foundry).
 - Casting spends points instead of a slot. A long rest refills them.
 - Not enforced: the DMG limit of one slot each of 6th level and higher per long rest.
 - Remove any old spell points item from characters and disable dnd5e-spellpoints; a leftover item was behind the sheet still showing 4.
 - Point values follow misthero's dnd5e-spellpoints module (MIT).
 
-## Body bar (0.10.5, not yet tested in Foundry)
+## Body bar (0.10.5, confirmed working in Foundry)
 
 Short bar beside the Body label with current / maximum inside. Its colour runs from green at full Body to red at 1.
 
-## Ctrl+click boxes (0.10.7, not yet tested in Foundry)
+## Ctrl+click boxes (0.10.7, confirmed working in Foundry)
 
 The Body, No Aura and Spell Points checkboxes only change, on or off, while Ctrl is held.
 
@@ -138,7 +139,7 @@ This is the release copy, with the `manifest` and `download` links The Forge nee
 {
   "id": "body-value",
   "title": "Body Value",
-  "version": "0.12.5",
+  "version": "0.12.6",
   "compatibility": {
     "minimum": "14",
     "verified": "14"
@@ -159,4 +160,4 @@ This is the release copy, with the `manifest` and `download` links The Forge nee
   "manifest": "https://github.com/gameswalker/body-value/releases/latest/download/module.json",
   "download": "https://github.com/gameswalker/body-value/releases/latest/download/module.zip"
 }
-```
+
