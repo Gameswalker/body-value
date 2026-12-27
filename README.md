@@ -1,6 +1,6 @@
 # Foundry VTT: Body Value module
 
-For D&D 5e (2024 rules). Version 0.12.6 (`module.json`), written against dnd5e 6.1.2 source. **Everything has been tested in Foundry and is working.** bars.mjs was written outside this chat. 0.9.0 was a clean release after the first Forge install failed because the release carried the manual-install `module.json`.
+For D&D 5e (2024 rules). Version 0.12.9 (`module.json`), written against dnd5e 6.1.2 source. **Everything has been tested in Foundry and is working.** bars.mjs was written outside this chat. 0.9.0 was a clean release after the first Forge install failed because the release carried the manual-install `module.json`.
 
 ## What was asked, in order
 
@@ -35,6 +35,9 @@ For D&D 5e (2024 rules). Version 0.12.6 (`module.json`), written against dnd5e 6
 29. Let players apply damage for their own attacks (0.12.4).
 30. Let players change targets for their own attacks (0.12.5).
 31. Attack cards: add **Normal** (uses the first die) before Advantage and **Re-roll** (rolls the first die again) before Crit, with smaller text so all five fit (0.12.6).
+32. Apply damage without a damage type so dnd5e doesn't halve it again, and show the resisted type (0.12.7).
+33. Fix the ½ button not lighting up when damage was halved (0.12.8).
+34. Give mixed damage a row of 0 to 2 buttons per damage type, and make the buttons smaller (0.12.9).
 
 ## Rules as built
 
@@ -77,7 +80,7 @@ Resistance was tested in Foundry and works correctly.
 - **Targets & retargeting:** Players left-click an NPC to target it (Shift adds more). A player attacking with no target gets a **Click on target** pop-up with **Cancel**, and the attack rolls once a target is picked. The attacker's token is excluded from targets. The GM can click tokens (including already-selected tokens) to retarget the newest unlocked attack or area card until damage is applied. A compact target list (14px icon + name, one per row) renders under the card contents.
 - **Die buttons:** **Normal**, **Advantage**, **Disadvantage**, **Re-roll**, **Crit**. Re-roll keeps the Advantage or Disadvantage choice and the second die, and clears a forced Crit. All are disabled once damage is applied.
 - **Player Change target:** On their own unlocked, unapplied attack cards. It uses targets already picked if they differ from the card's, otherwise it shows **Click on target**.
-- **Resistance, immunity, save-for-0 & miss damage:** Attack cards set the multiplier to `0` if the target's `traits.di` covers every damage type of the attack (or `all`/`damage`), and `0.5` if `traits.dr` does. Uses `getSaveSuccessMult(activity)` reading `activity.damage.onSave` (with `_source` and `toObject()` fallbacks) so `"none"` / `"0"` / unset defaults to `0` on a save while `"half"` yields `0.5`. On a miss with damage dice, the `0`–`2` multiplier buttons still appear with the default set to `0` (unless manually overridden by the GM).
+- **Resistance, immunity, save-for-0 & miss damage:** Cards work out immunity (`0`), resistance (`½`) and vulnerability (`2`) for each damage type from `traits.di`, `dr` and `dv`, including bypasses such as magic weapons, then apply a plain number with no damage type so dnd5e does not adjust it again. The GM sees a **Resisted / Immune / Vulnerable** line under each target. Mixed damage has a row of buttons per type; each changes only that type. Flat damage reductions such as Heavy Armor Master are not applied. Uses `getSaveSuccessMult(activity)` reading `activity.damage.onSave` (with `_source` and `toObject()` fallbacks) so `"none"` / `"0"` / unset defaults to `0` on a save while `"half"` yields `0.5`. On a miss with damage dice, the `0`–`2` multiplier buttons still appear with the default set to `0` (unless manually overridden by the GM).
 - **Card-level Apply Damage & Again:** The GM, or the player who made the attack, can apply (a player's click is carried out by the GM's client, so a GM must be connected). Only the GM can uncheck it. One **Apply Damage** / **Applied ✓** button applies damage across all targets on the card; the GM clicking **Applied ✓** unchecks it so damage can be applied again. The **Again** button re-rolls the attack onto a new card while preserving the original card's targets.
 
 ## Area effect cards (`area.mjs`)
@@ -139,7 +142,7 @@ This is the release copy, with the `manifest` and `download` links The Forge nee
 {
   "id": "body-value",
   "title": "Body Value",
-  "version": "0.12.6",
+  "version": "0.12.9",
   "compatibility": {
     "minimum": "14",
     "verified": "14"
@@ -160,4 +163,3 @@ This is the release copy, with the `manifest` and `download` links The Forge nee
   "manifest": "https://github.com/gameswalker/body-value/releases/latest/download/module.json",
   "download": "https://github.com/gameswalker/body-value/releases/latest/download/module.zip"
 }
-
