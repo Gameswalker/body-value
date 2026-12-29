@@ -1,6 +1,6 @@
-[foundry-body-value.md](https://github.com/user-attachments/files/36900461/foundry-body-value.md)# Foundry VTT: Body Value module
+[README.md](https://github.com/user-attachments/files/36986204/README.md)[foundry-body-value.md](https://github.com/user-attachments/files/36900461/foundry-body-value.md)# Foundry VTT: Body Value module
 
-For D&D 5e (2024 rules). Version 0.12.12 (`module.json`), written against dnd5e 6.1.2 source. **Everything has been tested in Foundry and is working.** bars.mjs was written outside this chat. 0.9.0 was a clean release after the first Forge install failed because the release carried the manual-install `module.json`.
+For D&D 5e (2024 rules). Version 0.13.0 (`module.json`), written against dnd5e 6.1.2 source. **Everything up to 0.12.12 has been tested in Foundry and is working. 0.13.0 has not been tested in Foundry yet.** bars.mjs was written outside this chat. 0.9.0 was a clean release after the first Forge install failed because the release carried the manual-install `module.json`.
 
 ## What was asked, in order
 
@@ -41,6 +41,8 @@ For D&D 5e (2024 rules). Version 0.12.12 (`module.json`), written against dnd5e 
 35. Attack rolls with left Alt held have advantage, with left Ctrl disadvantage (0.12.10).
 36. Let players use the Normal to Crit buttons on their character's rolls (0.12.11).
 37. Attack or ability use with nothing to choose goes straight to the roll and card (0.12.12).
+38. When a spell is cast, recalculate the attacker's to-hit bonus and the targets' AC and resistances on the last attack card (0.13.0).
+39. Add a small bonus box (-99 to 99) beside the attack total; entering a value, even 0, recalculates the chance to hit (0.13.0).
 
 ## Rules as built
 
@@ -81,6 +83,8 @@ Resistance was tested in Foundry and works correctly.
 - **No pre-attack options:** When attack cards are enabled, `dnd5e.preRollD20Test` sets `dialog.configure = false` for attacks so pre-attack option pop-ups are skipped.
 - **Roll & damage header:** Attack cards align the d20 roll to the left—colored bright green (`#00e676`) for a crit, green (`#2e7d32`) for a hit, and red (`#b02a2a`) for a miss—with the base damage total to the right. Hovering the damage total shows the full die breakdown (e.g., `1d8 (4) + 1 + 2 + 1d4 (2) = 9`, plus crit extra when critting).
 - **Targets & retargeting:** Players left-click an NPC to target it (Shift adds more). A player attacking with no target gets a **Click on target** pop-up with **Cancel**, and the attack rolls once a target is picked. The attacker's token is excluded from targets. The GM can click tokens (including already-selected tokens) to retarget the newest unlocked attack or area card until damage is applied. A compact target list (14px icon + name, one per row) renders under the card contents.
+- **Bonus box (0.13.0):** A small box beside the attack total adds -99 to 99 to the roll. Entering a number (including 0), or clearing the box, recalculates the attacker's bonus, each target's AC, resistances and hit or miss; press Enter to recalculate with an unchanged number. The same people who can use the die buttons can use it. It is disabled once damage is applied, and **Again** starts a new card without it. Natural 1, natural 20 and Crit work as before.
+- **Recalculation after a spell (0.13.0):** Casting a spell (not an attack spell, which makes its own card) recalculates the newest attack card if no damage has been applied. After that, effects added, changed or removed on the attacker or a target (such as Shield or Bless applied from the spell's card) recalculate it again. Dice already rolled keep their results; a new die such as Bless is rolled once. A GM must be connected. Effects must actually be on the creature. Damage dice are not re-rolled, and area effect cards are not affected. Cards made before 0.13.0 update AC and resistances only.
 - **Die buttons:** **Normal**, **Advantage**, **Disadvantage**, **Re-roll**, **Crit**. Re-roll keeps the Advantage or Disadvantage choice and the second die, and clears a forced Crit. All are disabled once damage is applied.
 - **No-choice use:** the usage pop-up is skipped unless there is more than one spell slot level available, another amount to choose, or active concentration that could be replaced. Default costs are then spent without asking. Damage and healing abilities roll without their pop-up.
 - **Attack keys:** Hold left Alt for advantage or left Ctrl for disadvantage when rolling an attack (including **Again**). Both together roll normally. The key is remembered through the **Click on target** pop-up. The card's die buttons can still change it.
@@ -148,7 +152,7 @@ This is the release copy, with the `manifest` and `download` links The Forge nee
 {
   "id": "body-value",
   "title": "Body Value",
-  "version": "0.12.12",
+  "version": "0.13.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14"
